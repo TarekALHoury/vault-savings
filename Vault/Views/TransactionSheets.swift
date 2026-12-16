@@ -13,18 +13,31 @@ struct MoneyForm: View {
     @State private var notes = ""
     @State private var confirm = false
     @State private var error: String?
-    @FocusState private var focused: Bool
+    private enum Field: Hashable { case amount, reason, notes }
+    @FocusState private var focusedField: Field?
     var title: String { editing != nil ? "Edit Transaction" : kind == "opening" ? "Welcome to Vault" : kind == "deposit" ? "Add Money" : "Remove Money" }
     var body: some View {
         NavigationStack {
             ScrollView { VStack(alignment: .leading, spacing: 24) {
                 if kind == "opening" { Text("How much money do you currently have saved?").font(.title2.bold()); Text("Your opening balance is the starting point of your personal savings ledger.").foregroundStyle(.secondary) }
-                VStack(alignment: .leading) { Text("Amount (USD)").font(.subheadline.bold()); TextField("0.00", text: $amount).keyboardType(.decimalPad).focused($focused).padding().background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14)) }
-                if kind != "opening" { VStack(alignment: .leading) { Text("Reason").font(.subheadline.bold()); TextField(kind == "deposit" ? "e.g. Monthly savings" : "e.g. Shopping", text: $reason).padding().background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14)) } }
-                VStack(alignment: .leading) { Text("Notes (optional)").font(.subheadline.bold()); TextField("Add more details…", text: $notes, axis: .vertical).lineLimit(3...6).padding().background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14)) }
-                Button { focused = false; if let editing, (try? Money.parse(amount)) != editing.cents { confirm = true } else { save() } } label: { Text(editing != nil ? "Save Changes" : kind == "opening" ? "Create My Vault" : kind == "deposit" ? "Add to Savings" : "Withdraw Money").bold().frame(maxWidth: .infinity).padding(20).background(navy, in: RoundedRectangle(cornerRadius: 16)).foregroundStyle(.white) }
-            }.padding(24) }.scrollDismissesKeyboard(.interactively).navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-                .toolbar { if kind != "opening" { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }; ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focused = false } } }
+                VStack(alignment: .leading) { Text("Amount (USD)").font(.subheadline.bold()); TextField("0.00", text: $amount).keyboardType(.decimalPad).focused($focusedField, equals: .amount).submitLabel(.done).padding().background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14)) }
+                if kind != "opening" { VStack(alignment: .leading) { Text("Reason").font(.subheadline.bold()); TextField(kind == "deposit" ? "e.g. Monthly savings" : "e.g. Shopping", text: $reason).focused($focusedField, equals: .reason).submitLabel(.done).padding().background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14)) } }
+                VStack(alignment: .leading) { Text("Notes (optional)").font(.subheadline.bold()); TextField("Add more details…", text: $notes, axis: .vertical).focused($focusedField, equals: .notes).submitLabel(.done).lineLimit(3...6).padding().background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14)) }
+                Button { focusedField = nil; if let editing, (try? Money.parse(amount)) != editing.cents { confirm = true } else { save() } } label: { Text(editing != nil ? "Save Changes" : kind == "opening" ? "Create My Vault" : kind == "deposit" ? "Add to Savings" : "Withdraw Money").bold().frame(maxWidth: .infinity).padding(20).background(navy, in: RoundedRectangle(cornerRadius: 16)).foregroundStyle(.white) }
+            }.padding(24)
+                .frame(maxWidth: .infinity)
+                .background {
+                    Color.clear.contentShape(Rectangle())
+                        .onTapGesture { focusedField = nil }
+                }
+            }
+            .background {
+                Color(uiColor: .systemBackground).contentShape(Rectangle())
+                    .onTapGesture { focusedField = nil }
+            }
+            .onSubmit { focusedField = nil }
+            .scrollDismissesKeyboard(.interactively).navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+                .toolbar { if kind != "opening" { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }; ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focusedField = nil } } }
         }.onAppear { if let editing { amount = Money.input(editing.cents); reason = editing.reason; notes = editing.notes } }
         .confirmationDialog("Correct this amount? All later balances will be recalculated.", isPresented: $confirm, titleVisibility: .visible) { Button("Confirm correction") { save() } }
         .alert("Unable to save", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") { error = nil } } message: { Text(error ?? "") }

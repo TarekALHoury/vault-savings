@@ -36,6 +36,37 @@ final class LedgerTests: XCTestCase {
         XCTAssertEqual(Ledger.total([a,c]), 1100)
     }
     func testZeroAndOverflow() { XCTAssertNoThrow(try Ledger.balances([entry(0, "opening", 1)])); XCTAssertThrowsError(try Ledger.balances([entry(0, "deposit", 1)])); XCTAssertThrowsError(try Ledger.balances([entry(Int64.max, "opening", 1), entry(1, "deposit", 2)])) }
+    @MainActor func testDepositAndWithdrawalCreateAccurateHistory() throws {
+        let container = try ModelContainer(for: Entry.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let store = VaultStore()
+        let opening = Entry(timestamp: .now.addingTimeInterval(-60), cents: 100000, kind: "opening", reason: "Opening balance")
+        context.insert(opening)
+        try context.save()
+        let before = Date.now
+        XCTAssertTrue(store.save(context, entries: [opening], kind: "deposit", amount: "50.25", reason: "Monthly savings", notes: "Deposit note"))
+        var entries = try context.fetch(FetchDescriptor<Entry>())
+        let deposit = try XCTUnwrap(entries.first { $0.kind == "deposit" })
+        XCTAssertEqual(deposit.cents, 5025)
+        XCTAssertEqual(deposit.reason, "Monthly savings")
+        XCTAssertEqual(deposit.notes, "Deposit note")
+        XCTAssertGreaterThanOrEqual(deposit.timestamp, before)
+        XCTAssertLessThanOrEqual(deposit.timestamp, Date.now)
+        XCTAssertEqual(try Ledger.balances(entries)[deposit.id], 105025)
+        XCTAssertTrue(store.save(context, entries: entries, kind: "withdrawal", amount: "125.10", reason: "Shopping", notes: "Withdrawal note"))
+        entries = try context.fetch(FetchDescriptor<Entry>())
+        let withdrawal = try XCTUnwrap(entries.first { $0.kind == "withdrawal" })
+        XCTAssertEqual(withdrawal.signed, -12510)
+        XCTAssertEqual(withdrawal.reason, "Shopping")
+        XCTAssertEqual(withdrawal.notes, "Withdrawal note")
+        XCTAssertGreaterThanOrEqual(withdrawal.timestamp, deposit.timestamp)
+        XCTAssertLessThanOrEqual(withdrawal.timestamp, Date.now)
+        XCTAssertEqual(try Ledger.balances(entries)[withdrawal.id], 92515)
+        XCTAssertEqual(Ledger.total(entries), 92515)
+        XCTAssertFalse(store.save(context, entries: entries, kind: "withdrawal", amount: "925.16", reason: "Too much", notes: ""))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Entry>()).count, 3)
+        XCTAssertEqual(Ledger.total(try context.fetch(FetchDescriptor<Entry>())), 92515)
+    }
     @MainActor func testPersistenceAndUndo() throws {
         let container = try ModelContainer(for: Entry.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext; let store = VaultStore()

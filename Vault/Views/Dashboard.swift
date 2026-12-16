@@ -78,8 +78,9 @@ struct Dashboard: View {
         }
         .alert("Couldn’t update your vault", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) { Button("OK") { store.error = nil } } message: { Text(store.error ?? "") }
     }
+    @ScaledMetric(relativeTo: .title3) private var actionIconSize = 40
     private func action(_ title: String, symbol: String, color: Color, kind: String) -> some View {
-        Button { sheet = kind } label: { HStack { Image(systemName: symbol).font(.title3.bold()).foregroundStyle(color).padding(10).background(color.opacity(0.1), in: Circle()); Text(title).font(.subheadline.bold()).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity).padding(.vertical, 16).background(.background, in: RoundedRectangle(cornerRadius: 20)) }.buttonStyle(.plain)
+        Button { sheet = kind } label: { HStack { Image(systemName: symbol).font(.title3.bold()).foregroundStyle(color).frame(width: actionIconSize, height: actionIconSize, alignment: .center).background(color.opacity(0.1), in: Circle()); Text(title).font(.subheadline.bold()).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity).padding(.vertical, 16).background(.background, in: RoundedRectangle(cornerRadius: 20)).contentShape(RoundedRectangle(cornerRadius: 20)) }.buttonStyle(.plain)
     }
 }
 struct TransactionRow: View {
