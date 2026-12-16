@@ -5,6 +5,8 @@ options:
     iOS: '17.0'
 settings:
   base:
+    DEVELOPMENT_TEAM: L5X5VG753C
+    CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: '5.0'
     TARGETED_DEVICE_FAMILY: '1,2'
     GENERATE_INFOPLIST_FILE: YES
