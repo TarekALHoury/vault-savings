@@ -4,6 +4,7 @@ import SwiftData
 let navy = Color(red: 0.10, green: 0.15, blue: 0.26)
 struct Dashboard: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Entry.timestamp, order: .reverse) private var entries: [Entry]
     @State private var store = VaultStore()
     @AppStorage("hiddenBalance") private var hidden = false
@@ -11,7 +12,7 @@ struct Dashboard: View {
     @State private var sheet: String?
     @State private var selected: Entry?
     @State private var type = "all"
-    @State private var period = "All"
+    @State private var period = "1D"
     @State private var search = ""
     @State private var searching = false
     @State private var start = Calendar.current.date(byAdding: .month, value: -1, to: .now)!
@@ -68,6 +69,9 @@ struct Dashboard: View {
             }.padding(20).frame(maxWidth: 650).frame(maxWidth: .infinity)
         }.background(Color(uiColor: .systemGroupedBackground)).preferredColorScheme(dark ? .dark : .light)
         .animation(.smooth, value: entries.count)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { period = "1D" }
+        }
         .safeAreaInset(edge: .bottom) { if let notice = store.notice { HStack { Text(notice); Spacer(); if store.deleted != nil { Button("Undo") { store.undo(context, entries: entries) } }; Button { store.notice = nil } label: { Image(systemName: "xmark") }.accessibilityLabel("Dismiss confirmation") }.font(.subheadline).padding().background(.regularMaterial) } }
         .sheet(isPresented: Binding(get: { entries.isEmpty }, set: { _ in })) { MoneyForm(kind: "opening", entries: entries, store: store).interactiveDismissDisabled() }
         .sheet(item: $selected) { entry in Details(entry: entry, entries: entries, store: store) }

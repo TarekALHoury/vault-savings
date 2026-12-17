@@ -12,7 +12,7 @@ import UIKit
             noticeDismissal?.cancel()
             guard notice != nil else { return }
             noticeDismissal = Task { [weak self] in
-                do { try await Task.sleep(for: .seconds(5)) }
+                do { try await Task.sleep(for: .seconds(3)) }
                 catch { return }
                 guard !Task.isCancelled else { return }
                 self?.notice = nil
