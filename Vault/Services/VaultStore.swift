@@ -6,7 +6,19 @@ import UIKit
 
 @MainActor @Observable final class VaultStore {
     var error: String?
-    var notice: String?
+    @ObservationIgnored private var noticeDismissal: Task<Void, Never>?
+    var notice: String? {
+        didSet {
+            noticeDismissal?.cancel()
+            guard notice != nil else { return }
+            noticeDismissal = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(5)) }
+                catch { return }
+                guard !Task.isCancelled else { return }
+                self?.notice = nil
+            }
+        }
+    }
     var deleted: Entry?
     func save(_ context: ModelContext, entries: [Entry], editing: Entry? = nil, kind: String, amount: String, reason: String, notes: String) -> Bool {
         do {
