@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		122BF34BCD98AD7FF6600BA9 /* TransactionSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07A541B7A3470BC3468E8BB /* TransactionSheets.swift */; };
+		21A144554FFB2D2E4970DCDA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 92BE1727A57D74680692813D /* Assets.xcassets */; };
 		28EF96084AA2761151D69802 /* VaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C63AF1BA4B30D5FFA12C98 /* VaultStore.swift */; };
 		3CAB174A5BD8A45498B34E30 /* Ledger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B569A1C1F6BE4B70BA1E8A8 /* Ledger.swift */; };
 		8B68593F88595255558865BC /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75DC2CFAB416EAF897947C60 /* Dashboard.swift */; };
@@ -31,6 +32,7 @@
 		590CB3251467FCB0AFF5D186 /* VaultTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VaultTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		75DC2CFAB416EAF897947C60 /* Dashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
 		7AA0F645DCBED0D516F92667 /* Vault.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Vault.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		92BE1727A57D74680692813D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A3C63AF1BA4B30D5FFA12C98 /* VaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultStore.swift; sourceTree = "<group>"; };
 		D07A541B7A3470BC3468E8BB /* TransactionSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionSheets.swift; sourceTree = "<group>"; };
 		E3D6E4939109AC823123ABBD /* VaultApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultApp.swift; sourceTree = "<group>"; };
@@ -91,6 +93,7 @@
 		E0A45C9AFCB1F2E27B9EEE61 /* Vault */ = {
 			isa = PBXGroup;
 			children = (
+				92BE1727A57D74680692813D /* Assets.xcassets */,
 				E3D6E4939109AC823123ABBD /* VaultApp.swift */,
 				DDA6BE5C27AD61BB1575D264 /* Models */,
 				ADC41F79D9A407A364EA80B5 /* Services */,
@@ -107,6 +110,7 @@
 			buildConfigurationList = E34AA4A293A909B9F0830AE2 /* Build configuration list for PBXNativeTarget "Vault" */;
 			buildPhases = (
 				FAD54CA8499EE0722917C7EF /* Sources */,
+				612812AA241EB8250D93A749 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -175,6 +179,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		612812AA241EB8250D93A749 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21A144554FFB2D2E4970DCDA /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9DAFFBE885EFD54A96FC3938 /* Sources */ = {
@@ -274,6 +289,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -339,6 +355,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
